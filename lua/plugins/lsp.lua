@@ -81,10 +81,20 @@ return {
       severity_sort = true,
     })
 
+    -- Miscellaneous settings
+    --
+    -- Set arduino yaml path depending on OS
     local is_windows = vim.fn.has("win32") == 1
     local arduino_cli_config = is_windows and "~/AppData/Local/Arduino15/arduino-cli.yaml" or "~/.arduino15/arduino-cli.yaml"
+    -- For java compile-time annotation processor lombok
+    local lombok_jar = vim.fs.joinpath(vim.fn.stdpath('data'), 'mason', 'packages', 'jdtls', 'lombok.jar')
+    if vim.fn.filereadable(lombok_jar) == 1 and not vim.env.JDTLS_JVM_ARGS then
+      vim.env.JDTLS_JVM_ARGS = '-javaagent:' .. lombok_jar
+    end
+
 
     local servers = {
+      -- Python
       ruff = {},
       pylsp = {
         settings = {
@@ -102,12 +112,15 @@ return {
           },
         },
       },
+      -- Web
       html = { filetypes = { 'html', 'twig', 'hbs' } },
       cssls = {},
       ts_ls = {},
+      -- Markup
       dockerls = {},
       jsonls = {},
       yamlls = {},
+      -- Lua
       lua_ls = {
         settings = {
           Lua = {
@@ -125,16 +138,19 @@ return {
           },
         },
       },
+      -- C/C++
       clangd = {
         cmd = { "clangd", "--background-index", "--experimental-modules-support", "--header-insertion=never", "--clang-tidy" },
         filetypes = { "c", "cpp", "objc", "objcpp", "h", "hpp" },
         settings = {},
       },
+      -- C#
       omnisharp = {
         enable_roslyn_analyzers = true,
         organize_imports_on_format = true,
         enable_import_completion = true,
       },
+      -- Arduino C/C++
       arduino_language_server = {
         cmd = {
           "arduino-language-server",
@@ -146,6 +162,7 @@ return {
         filetypes = { "arduino" },
         root_markers = { "sketch.yaml", "sketch.json", "build", ".git" },
       },
+      -- Rust
       rust_analyzer = {
         settings = {
           ["rust-analyzer"] = {
@@ -162,6 +179,54 @@ return {
         },
         filetypes = { "rust" },
         root_markers = { "Cargo.toml", "rust-project.json" },
+      },
+      -- Java
+      jdtls = {
+        settings = {
+          java = {
+            signatureHelp = { enabled = true },
+            completion = {
+              favoriteStaticMembers = {
+                'org.junit.jupiter.api.Assertions.*',
+                'org.junit.Assert.*',
+                'org.mockito.Mockito.*',
+                'java.util.Objects.requireNonNull',
+                'java.util.Objects.requireNonNullElse',
+              },
+              importOrder = {
+                'java',
+                'javax',
+                'com',
+                'org',
+              },
+            },
+            sources = {
+              organizeImports = {
+                starThreshold = 9999,
+                staticStarThreshold = 9999,
+              },
+            },
+            inlayHints = {
+              parameterNames = {
+                enabled = 'all',
+              },
+            },
+            eclipse = {
+              downloadSources = true,
+            },
+            maven = {
+              downloadSources = true,
+            },
+            configuration = {
+              updateBuildConfiguration = 'interactive',
+              -- Uncomment and set local JDK paths to target older or multiple Java versions
+              -- runtimes = {
+              --   { name = 'JavaSE-17', path = '/path/to/jdk-17' },
+              --   { name = 'JavaSE-21', path = '/path/to/jdk-21' },
+              -- },
+            },
+          },
+        },
       },
     }
 
